@@ -1,20 +1,15 @@
 
 import React, { createContext, useContext, useState, useEffect } from 'react';
-import { auth, googleProvider } from '../firebase';
-import { signInWithPopup, signOut, onAuthStateChanged, User } from 'firebase/auth';
 import { PortfolioItem, PriceAlert, Order } from '../types';
 import { INITIAL_BALANCE } from '../constants';
 
 interface AuthContextType {
-  currentUser: User | null;
   loading: boolean;
   balance: number;
   portfolio: PortfolioItem[];
   watchlist: string[];
   alerts: PriceAlert[];
   orders: Order[];
-  loginWithGoogle: () => Promise<void>;
-  logout: () => Promise<void>;
   updateBalance: (newBalance: number) => void;
   updatePortfolio: (newPortfolio: PortfolioItem[]) => void;
   toggleWatchlist: (stockId: string) => void;
@@ -23,11 +18,12 @@ interface AuthContextType {
   markAlertTriggered: (id: string) => void;
   clearTriggeredAlerts: () => void;
   addOrder: (order: Omit<Order, 'id' | 'timestamp'>) => void;
+  resetAccount: () => void;
 }
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
-const GUEST_KEY = 'zenith_user_data_guest';
+const LOCAL_STORAGE_KEY = 'zenith_trade_terminal_data_v1';
 
 export const useAuth = () => {
   const context = useContext(AuthContext);
@@ -36,92 +32,47 @@ export const useAuth = () => {
 };
 
 export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
-  const [currentUser, setCurrentUser] = useState<User | null>(null);
   const [loading, setLoading] = useState(true);
 
-  // Helper to load data from storage
-  const loadData = (key: string) => {
-    const stored = localStorage.getItem(key);
+  // Load initial data from local storage
+  const loadStoredData = () => {
+    const stored = localStorage.getItem(LOCAL_STORAGE_KEY);
     if (stored) {
       try {
         return JSON.parse(stored);
       } catch (e) {
-        console.error("Failed to parse stored data", e);
+        console.error("Failed to parse stored terminal data", e);
       }
     }
     return null;
   };
 
-  const initialGuestData = loadData(GUEST_KEY) || {
+  const initialData = loadStoredData() || {
     balance: INITIAL_BALANCE,
     portfolio: [],
-    watchlist: ['1', '2', '3'],
+    watchlist: ['1', '2', '3', '6', '7'],
     alerts: [],
     orders: []
   };
 
-  const [balance, setBalance] = useState<number>(initialGuestData.balance);
-  const [portfolio, setPortfolio] = useState<PortfolioItem[]>(initialGuestData.portfolio);
-  const [watchlist, setWatchlist] = useState<string[]>(initialGuestData.watchlist);
-  const [alerts, setAlerts] = useState<PriceAlert[]>(initialGuestData.alerts);
-  const [orders, setOrders] = useState<Order[]>(initialGuestData.orders);
+  const [balance, setBalance] = useState<number>(initialData.balance);
+  const [portfolio, setPortfolio] = useState<PortfolioItem[]>(initialData.portfolio);
+  const [watchlist, setWatchlist] = useState<string[]>(initialData.watchlist);
+  const [alerts, setAlerts] = useState<PriceAlert[]>(initialData.alerts);
+  const [orders, setOrders] = useState<Order[]>(initialData.orders);
 
   useEffect(() => {
-    const unsubscribe = onAuthStateChanged(auth, (user) => {
-      setCurrentUser(user);
-      if (user) {
-        const data = loadData(`user_data_${user.uid}`);
-        if (data) {
-          setBalance(data.balance);
-          setPortfolio(data.portfolio);
-          setWatchlist(data.watchlist || []);
-          setAlerts(data.alerts || []);
-          setOrders(data.orders || []);
-        } else {
-          // New user: Save current (possibly migrated from guest) state
-          const state = { balance, portfolio, watchlist, alerts, orders };
-          localStorage.setItem(`user_data_${user.uid}`, JSON.stringify(state));
-        }
-      } else {
-        // Logged out: Load guest data
-        const data = loadData(GUEST_KEY);
-        if (data) {
-          setBalance(data.balance);
-          setPortfolio(data.portfolio);
-          setWatchlist(data.watchlist);
-          setAlerts(data.alerts);
-          setOrders(data.orders);
-        }
-      }
-      setLoading(false);
-    });
-
-    return unsubscribe;
+    // Simulate initial terminal load
+    const timer = setTimeout(() => setLoading(false), 500);
+    return () => clearTimeout(timer);
   }, []);
 
-  // Persist state changes
+  // Persist state changes to local storage automatically
   useEffect(() => {
     if (loading) return;
     const dataToSave = { balance, portfolio, watchlist, alerts, orders };
-    const key = currentUser ? `user_data_${currentUser.uid}` : GUEST_KEY;
-    localStorage.setItem(key, JSON.stringify(dataToSave));
-  }, [balance, portfolio, watchlist, alerts, orders, currentUser, loading]);
-
-  const loginWithGoogle = async () => {
-    try {
-      await signInWithPopup(auth, googleProvider);
-    } catch (error) {
-      console.error("Error signing in with Google", error);
-    }
-  };
-
-  const logout = async () => {
-    try {
-      await signOut(auth);
-    } catch (error) {
-      console.error("Error signing out", error);
-    }
-  };
+    localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(dataToSave));
+  }, [balance, portfolio, watchlist, alerts, orders, loading]);
 
   const toggleWatchlist = (stockId: string) => {
     setWatchlist(prev => 
@@ -162,16 +113,23 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     setOrders(prev => [newOrder, ...prev]);
   };
 
+  const resetAccount = () => {
+    if (window.confirm("Are you sure you want to reset your local terminal? All history and portfolio data will be lost.")) {
+      setBalance(INITIAL_BALANCE);
+      setPortfolio([]);
+      setWatchlist(['1', '2', '3', '6', '7']);
+      setAlerts([]);
+      setOrders([]);
+    }
+  };
+
   const value = {
-    currentUser,
     loading,
     balance,
     portfolio,
     watchlist,
     alerts,
     orders,
-    loginWithGoogle,
-    logout,
     updateBalance: setBalance,
     updatePortfolio: setPortfolio,
     toggleWatchlist,
@@ -179,7 +137,8 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     removeAlert,
     markAlertTriggered,
     clearTriggeredAlerts,
-    addOrder
+    addOrder,
+    resetAccount
   };
 
   return (

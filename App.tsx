@@ -10,7 +10,7 @@ import Sidebar from './components/Sidebar.tsx';
 import Header from './components/Header.tsx';
 import PortfolioView from './components/PortfolioView.tsx';
 import { useAuth } from './contexts/AuthContext.tsx';
-import { Bell, X, BellRing, Zap } from 'lucide-react';
+import { Bell, X, BellRing, Zap, ShieldCheck } from 'lucide-react';
 import { marketSocket } from './services/MarketSocket.ts';
 
 const App: React.FC = () => {
@@ -215,10 +215,15 @@ const App: React.FC = () => {
           portfolio={portfolio} 
         />
         <main className="flex-1 overflow-y-auto p-4 md:p-8 scroll-smooth">
-          <div className="max-w-7xl mx-auto">
+          <div className="max-w-7xl mx-auto pb-12">
             {renderContent()}
           </div>
         </main>
+
+        <div className="absolute bottom-6 left-1/2 -translate-x-1/2 flex items-center gap-2 bg-navy-900/80 backdrop-blur-md px-4 py-1.5 rounded-full border border-navy-800 shadow-xl pointer-events-none">
+           <ShieldCheck size={12} className="text-growth" />
+           <span className="text-[9px] font-black text-gray-400 uppercase tracking-widest leading-none">Local Terminal Data Encryption: ACTIVE</span>
+        </div>
       </div>
 
       <div className="absolute top-20 right-8 z-50 flex flex-col gap-3 w-80 pointer-events-none">

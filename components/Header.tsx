@@ -2,7 +2,7 @@
 import React, { useEffect, useState } from 'react';
 import { NavTab, ConnectionStatus, Stock, PortfolioItem } from '../types';
 import { useAuth } from '../contexts/AuthContext';
-import { Search, Bell, Menu, ArrowUpRight, ChevronLeft, Wallet, TrendingUp } from 'lucide-react';
+import { Bell, Menu, ChevronLeft, Wallet, TrendingUp, Cpu, Monitor } from 'lucide-react';
 
 interface HeaderProps {
   activeTab: NavTab;
@@ -13,7 +13,7 @@ interface HeaderProps {
 }
 
 const Header: React.FC<HeaderProps> = ({ activeTab, onTabChange, connectionStatus, stocks, portfolio }) => {
-  const { currentUser, loginWithGoogle, balance } = useAuth();
+  const { balance } = useAuth();
   const [isScrolled, setIsScrolled] = useState(false);
 
   useEffect(() => {
@@ -30,7 +30,7 @@ const Header: React.FC<HeaderProps> = ({ activeTab, onTabChange, connectionStatu
   const netWorth = balance + portfolioValue;
 
   return (
-    <header className={`sticky top-0 z-40 px-4 md:px-8 py-3 flex items-center justify-between transition-all duration-300 ${
+    <header className={`sticky top-0 z-40 px-4 md:px-8 py-4 flex items-center justify-between transition-all duration-300 ${
       isScrolled ? 'bg-navy-950/90 backdrop-blur-xl border-b border-navy-800 shadow-2xl' : 'bg-transparent'
     }`}>
       <div className="flex items-center gap-2">
@@ -42,7 +42,7 @@ const Header: React.FC<HeaderProps> = ({ activeTab, onTabChange, connectionStatu
           {activeTab !== NavTab.DASHBOARD && (
             <button 
               onClick={() => onTabChange(NavTab.DASHBOARD)}
-              className="p-2 -ml-2 text-gray-400 hover:text-white hover:bg-navy-900 rounded-xl transition-all flex items-center gap-1 group mr-2"
+              className="p-2 -ml-2 text-gray-400 hover:text-white hover:bg-navy-900 rounded-xl transition-all flex items-center gap-1 group mr-4"
               title="Back to Dashboard"
             >
               <ChevronLeft size={20} className="group-hover:-translate-x-0.5 transition-transform" />
@@ -50,54 +50,56 @@ const Header: React.FC<HeaderProps> = ({ activeTab, onTabChange, connectionStatu
           )}
           <div className="flex flex-col">
             <h2 className="text-base md:text-xl font-black text-white tracking-tight leading-none uppercase">{activeTab}</h2>
+            <div className="flex items-center gap-1.5 mt-1">
+               <span className={`w-1.5 h-1.5 rounded-full ${connectionStatus === ConnectionStatus.CONNECTED ? 'bg-growth animate-pulse' : 'bg-danger'}`}></span>
+               <span className="text-[8px] font-bold text-gray-500 uppercase tracking-widest">
+                 {connectionStatus === ConnectionStatus.CONNECTED ? 'Live Terminal' : 'Offline Mode'}
+               </span>
+            </div>
           </div>
         </div>
       </div>
 
-      <div className="flex-1 flex justify-center px-4">
-        <div className="flex items-center gap-4 md:gap-8">
+      <div className="hidden md:flex flex-1 justify-center px-4">
+        <div className="flex items-center gap-12 bg-navy-900/50 px-8 py-2 rounded-2xl border border-navy-800/50">
            <div className="flex flex-col items-center">
-              <span className="text-[9px] font-black text-gray-500 uppercase tracking-widest leading-none mb-1 flex items-center gap-1">
+              <span className="text-[9px] font-black text-gray-500 uppercase tracking-widest leading-none mb-1.5 flex items-center gap-1">
                 <TrendingUp size={10} className="text-growth" /> Net Worth
               </span>
-              <p className="text-xs md:text-lg font-bold mono text-white leading-none">₹{netWorth.toLocaleString()}</p>
+              <p className="text-sm md:text-lg font-bold mono text-white leading-none">₹{netWorth.toLocaleString()}</p>
            </div>
-           <div className="hidden sm:flex flex-col items-center border-l border-navy-800 pl-8">
-              <span className="text-[9px] font-black text-gray-500 uppercase tracking-widest leading-none mb-1 flex items-center gap-1">
-                <Wallet size={10} className="text-growth" /> Cash
+           <div className="flex flex-col items-center border-l border-navy-800 pl-12">
+              <span className="text-[9px] font-black text-gray-500 uppercase tracking-widest leading-none mb-1.5 flex items-center gap-1">
+                <Wallet size={10} className="text-growth" /> Cash Balance
               </span>
-              <p className="text-xs md:text-lg font-bold mono text-growth leading-none">₹{balance.toLocaleString()}</p>
+              <p className="text-sm md:text-lg font-bold mono text-growth leading-none">₹{balance.toLocaleString()}</p>
            </div>
         </div>
       </div>
 
       <div className="flex items-center gap-3">
-        <button className="hidden sm:block p-2 text-gray-500 hover:text-white bg-navy-900 border border-navy-800 rounded-xl transition-all relative">
+        <div className="flex items-center gap-2 mr-2">
+           <Cpu size={14} className="text-gray-600" />
+           <div className="text-right">
+              <p className="text-[8px] font-black text-gray-500 uppercase tracking-tighter leading-none">Local Core</p>
+              <p className="text-[8px] font-bold text-gray-600 uppercase tracking-tighter leading-none mt-0.5">V1.0.4-SECURE</p>
+           </div>
+        </div>
+
+        <button className="p-2.5 text-gray-500 hover:text-white bg-navy-900 border border-navy-800 rounded-xl transition-all relative group shadow-lg">
           <Bell size={18} />
-          <span className="absolute top-1.5 right-1.5 w-1.5 h-1.5 bg-growth rounded-full ring-2 ring-navy-900"></span>
+          <span className="absolute top-2 right-2 w-2 h-2 bg-growth rounded-full ring-2 ring-navy-900"></span>
         </button>
 
-        {currentUser ? (
-          <div className="flex items-center gap-3 p-1 pl-3 bg-navy-900 border border-navy-800 rounded-xl group cursor-pointer hover:border-growth transition-all shadow-lg">
-            <div className="text-right hidden sm:block">
-              <p className="text-[10px] font-black text-white truncate max-w-[80px] tracking-tight uppercase">{currentUser.displayName?.split(' ')[0]}</p>
-              <p className="text-[8px] text-gray-500 font-bold tracking-tighter uppercase">Verified Terminal</p>
-            </div>
-            <img 
-              src={currentUser.photoURL!} 
-              className="w-8 h-8 rounded-lg object-cover border border-navy-700 group-hover:border-growth transition-colors shadow-inner" 
-              alt="Avatar"
-            />
+        <div className="flex items-center gap-3 p-2 bg-navy-900 border border-navy-800 rounded-xl shadow-lg">
+          <div className="w-8 h-8 rounded-lg bg-navy-800 flex items-center justify-center text-growth border border-navy-700">
+             <Monitor size={18} />
           </div>
-        ) : (
-          <button 
-            onClick={loginWithGoogle}
-            className="flex items-center gap-2 bg-white text-navy-950 px-4 py-2 rounded-xl font-black text-[10px] uppercase tracking-wider hover:bg-gray-200 transition-all active:scale-95 shrink-0 shadow-lg"
-          >
-            <span>Login</span>
-            <ArrowUpRight size={14} />
-          </button>
-        )}
+          <div className="hidden sm:block">
+             <p className="text-[10px] font-black text-white leading-none uppercase">Terminal-01</p>
+             <p className="text-[8px] text-gray-500 font-bold tracking-tighter uppercase mt-1">Verified Device</p>
+          </div>
+        </div>
       </div>
     </header>
   );

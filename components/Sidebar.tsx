@@ -1,7 +1,7 @@
 
 import React from 'react';
 import { NavTab } from '../types';
-import { LayoutDashboard, TrendingUp, Building2, Newspaper, Briefcase, Settings, HelpCircle, LogOut } from 'lucide-react';
+import { LayoutDashboard, TrendingUp, Building2, Newspaper, Briefcase, Settings, HelpCircle, RefreshCw } from 'lucide-react';
 import { useAuth } from '../contexts/AuthContext';
 
 interface SidebarProps {
@@ -10,7 +10,7 @@ interface SidebarProps {
 }
 
 const Sidebar: React.FC<SidebarProps> = ({ activeTab, setActiveTab }) => {
-  const { logout } = useAuth();
+  const { resetAccount } = useAuth();
   
   const menuItems = [
     { name: NavTab.DASHBOARD, icon: LayoutDashboard },
@@ -47,20 +47,24 @@ const Sidebar: React.FC<SidebarProps> = ({ activeTab, setActiveTab }) => {
       </nav>
 
       <div className="mt-auto space-y-2 pt-6 border-t border-navy-800">
+        <div className="px-4 py-3 bg-navy-900/30 rounded-2xl border border-navy-800/50 mb-4">
+           <p className="text-[10px] font-black text-gray-600 uppercase tracking-widest mb-1">Session Data</p>
+           <p className="text-[10px] text-gray-500 font-bold">Autosave: <span className="text-growth">Enabled</span></p>
+        </div>
         <button className="w-full flex items-center gap-4 px-4 py-3 text-gray-500 hover:text-white transition-colors">
           <Settings size={20} />
           <span className="text-sm">Settings</span>
         </button>
         <button className="w-full flex items-center gap-4 px-4 py-3 text-gray-500 hover:text-white transition-colors">
           <HelpCircle size={20} />
-          <span className="text-sm">Support</span>
+          <span className="text-sm">Terminal Support</span>
         </button>
         <button 
-          onClick={logout}
-          className="w-full flex items-center gap-4 px-4 py-3 text-red-500/70 hover:text-red-400 transition-colors"
+          onClick={resetAccount}
+          className="w-full flex items-center gap-4 px-4 py-3 text-red-500/50 hover:text-red-400 transition-colors group"
         >
-          <LogOut size={20} />
-          <span className="text-sm">Log Out</span>
+          <RefreshCw size={20} className="group-hover:rotate-180 transition-transform duration-500" />
+          <span className="text-sm">Reset Account</span>
         </button>
       </div>
     </aside>
